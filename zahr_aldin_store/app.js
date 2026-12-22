@@ -23,7 +23,7 @@ const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g,c=>({
 
 const escapeAttr = escapeHtml;
 
-let products = DEMO_PRODUCTS.slice();
+let products = [];
 let cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
 let supabaseClient = null;
 let currentUser = null;
