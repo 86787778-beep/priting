@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#76563d">
+  <meta name="description" content="زهر الدين لخدمات الطباعة - أكواب وملابس وهدايا ومنتجات مخصصة">
+  <title>زهر الدين | لخدمات الطباعة</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#" aria-label="زهر الدين - الصفحة الرئيسية">
+        <img src="assets/logo.webp" alt="شعار زهر الدين" onerror="this.style.display='none'">
+        <span><strong>زهر الدين</strong><small>لخدمات الطباعة</small></span>
+      </a>
+      <nav class="main-nav">
+        <a href="#products">المنتجات</a>
+        <a href="#about">من نحن</a>
+        <a href="#contact">تواصل معنا</a>
+      </nav>
+      <button class="cart-open" id="cartOpen" type="button">السلة <span id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="hero-copy">
+        <span class="eyebrow">طباعة تترك أثراً جميلاً</span>
+        <h1>حوّل أفكارك إلى<br><em>منتجات مميزة</em></h1>
+        <p>أكواب وملابس وهدايا مطبوعة حسب ذوقك، بعناية وجودة واهتمام بالتفاصيل.</p>
+        <a class="button button-dark" href="#products">تصفح المنتجات</a>
+      </div>
+      <div class="hero-art">
+        <div class="hero-card">
+          <span class="hero-mark">ز</span>
+          <p>تصميمك، لمستك، وطباعتك الخاصة</p>
+          <div class="swatches"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="categories container">
+      <div class="section-heading"><span class="eyebrow">تسوّق حسب القسم</span><h2>أقسام المتجر</h2></div>
+      <div class="category-list" id="categoryList"></div>
+    </section>
+
+    <section class="products-section" id="products">
+      <div class="container">
+        <div class="section-heading section-heading-row">
+          <div><span class="eyebrow">اختياراتنا لك</span><h2>منتجاتنا</h2></div>
+          <div class="filters">
+            <input id="searchInput" type="search" placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج">
+            <select id="categoryFilter" aria-label="تصفية حسب القسم"><option value="الكل">كل الأقسام</option></select>
+          </div>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+        <p class="empty-state" id="emptyState" hidden>لا توجد منتجات مطابقة حالياً.</p>
+      </div>
+    </section>
+
+    <section class="about container" id="about">
+      <div><span class="eyebrow">زهر الدين لخدمات الطباعة</span><h2>تفاصيلك الصغيرة<br>تصنع فرقاً كبيراً</h2></div>
+      <p>نساعدك على تحويل الصور والأسماء والأفكار إلى منتجات مطبوعة تناسبك أو تكون هدية مميزة لمن تحب. اختر المنتج وأضفه إلى السلة، ثم أرسل طلبك عبر واتساب.</p>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="container footer-inner">
+      <div><strong>زهر الدين</strong><p>لخدمات الطباعة والمنتجات المخصصة</p></div>
+      <a class="whatsapp-link" href="https://wa.me/905387044729" target="_blank" rel="noopener">تواصل معنا عبر واتساب</a>
+      <small>© <span id="year"></span> زهر الدين. جميع الحقوق محفوظة.</small>
+    </div>
+  </footer>
+
+  <button class="admin-toggle" id="adminToggle" type="button" title="إدارة المنتجات">⚙ إدارة</button>
+
+  <div class="overlay" id="cartOverlay" hidden></div>
+  <aside class="drawer" id="cartDrawer" aria-label="سلة المشتريات" aria-hidden="true">
+    <div class="drawer-head"><h2>سلة المشتريات</h2><button class="icon-button" id="cartClose" aria-label="إغلاق">×</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-bottom">
+      <div class="total-line"><span>المجموع</span><strong id="cartTotal">0 ل.س</strong></div>
+      <label class="field-label" for="customerName">الاسم (اختياري)</label>
+      <input id="customerName" placeholder="اسمك">
+      <label class="field-label" for="customerNote">ملاحظات الطلب (اختياري)</label>
+      <textarea id="customerNote" rows="2" placeholder="مثلاً: أريد كتابة اسم على الكوب..."></textarea>
+      <button class="button button-dark full" id="sendOrder" type="button">إرسال الطلب عبر واتساب</button>
+      <small class="muted">سيتم فتح واتساب برسالة جاهزة بتفاصيل طلبك.</small>
+    </div>
+  </aside>
+
+  <div class="modal-wrap" id="adminModal" hidden>
+    <div class="modal">
+      <div class="drawer-head"><div><span class="eyebrow">لوحة تحكم خاصة</span><h2>إدارة متجر زهر الدين</h2></div><button class="icon-button" id="adminClose" aria-label="إغلاق">×</button></div>
+      <div id="backendNotice" class="notice">اربط المشروع بقاعدة Supabase أولاً. اتبع خطوات ملف README لتفعيل لوحة الإدارة المشتركة.</div>
+      <section id="adminLoginSection">
+        <form id="adminLoginForm" class="admin-form">
+          <label>البريد الإلكتروني<input id="adminEmail" type="email" autocomplete="username" required placeholder="البريد الذي أنشأته في Supabase"></label>
+          <label>كلمة المرور<input id="adminPassword" type="password" autocomplete="current-password" required placeholder="كلمة مرور لوحة الإدارة"></label>
+          <div class="form-actions"><button class="button button-dark" type="submit">تسجيل الدخول</button></div>
+        </form>
+      </section>
+      <section id="adminDashboard" hidden>
+        <div class="admin-toolbar"><span id="adminIdentity" class="muted"></span><button class="button button-light" id="adminLogout" type="button">تسجيل الخروج</button></div>
+        <form id="productForm" class="admin-form">
+          <input type="hidden" id="editId">
+          <label>اسم المنتج<input id="productName" required maxlength="80" placeholder="مثلاً: كوب بطباعة صورة"></label>
+          <label>السعر بالليرة السورية<input id="productPrice" required type="number" min="0" step="1" placeholder="مثلاً: 25000"></label>
+          <label>القسم<input id="productCategory" required maxlength="40" placeholder="أكواب، ملابس، هدايا..."></label>
+          <label>صورة المنتج<input id="productImageFile" type="file" accept="image/*"><small class="muted">اختر صورة من جهازك. اتركه فارغاً عند تعديل المنتج للاحتفاظ بالصورة الحالية.</small></label>
+          <label>وصف مختصر<textarea id="productDescription" rows="2" maxlength="220" placeholder="تفاصيل المنتج"></textarea></label>
+          <div class="form-actions"><button class="button button-dark" type="submit" id="saveProduct">حفظ المنتج</button><button class="button button-light" type="button" id="cancelEdit">إلغاء</button></div>
+        </form>
+        <div class="admin-list-head"><h3>المنتجات الحالية</h3><button class="text-button" id="refreshProducts" type="button">تحديث القائمة</button></div>
+        <div id="adminProductList" class="admin-product-list"></div>
+      </section>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n  <script src="config.js"></script>\n  <script src="app.js"></script>
+</body>
+</html>
