@@ -12,7 +12,15 @@ const DEMO_PRODUCTS = [
 
 const $ = id => document.getElementById(id);
 const money = value => new Intl.NumberFormat("ar-SY").format(Number(value)||0) + " ل.س";
-const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+}[c]));
+
 const escapeAttr = escapeHtml;
 
 let products = DEMO_PRODUCTS.slice();
@@ -61,6 +69,7 @@ async function initBackend(){
 
     $("backendNotice").textContent="اتصال قاعدة البيانات جاهز. سجّل الدخول بحساب المدير لإدارة المنتجات.";
   }catch(err){
+    console.error("Supabase connection error:",err);
     $("backendNotice").textContent="تعذر الاتصال بقاعدة البيانات. تحقق من رابط Supabase ومفتاح النشر وإعدادات SQL.";
   }
 }
@@ -74,6 +83,7 @@ async function loadProducts(){
     .order("created_at",{ascending:false});
 
   if(error){
+    console.error("Load products error:",error);
     toast("تعذر تحميل المنتجات من قاعدة البيانات");
     return;
   }
@@ -102,6 +112,7 @@ function renderCategories(){
     b.addEventListener("click",()=>{
       $("categoryFilter").value=b.dataset.category;
       renderProducts();
+
       document.querySelectorAll(".category-chip").forEach(x=>
         x.classList.toggle("active",x===b)
       );
@@ -172,7 +183,6 @@ function addToCart(id){
   openCart();
   toast("تمت إضافة المنتج إلى السلة");
 }
-
 function renderCartCount(){
   $("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);
 }
@@ -197,9 +207,10 @@ function renderCart(){
       }).join("")
     : '<p class="muted" style="padding:25px;text-align:center">السلة فارغة حالياً.</p>';
 
-  const total=cart.reduce((sum,x)=>
-    sum+Number(products.find(p=>String(p.id)===String(x.id)).price)*x.qty,0
-  );
+  const total=cart.reduce((sum,x)=>{
+    const p=products.find(y=>String(y.id)===String(x.id));
+    return sum+(p ? Number(p.price)*x.qty : 0);
+  },0);
 
   $("cartTotal").textContent=money(total);
 
@@ -294,6 +305,7 @@ function resetForm(){
   $("saveProduct").textContent="حفظ المنتج";
 }
 
+/* إدارة المنتجات: عرض وتعديل وحذف */
 async function renderAdminList(){
   $("adminProductList").innerHTML=products.map(p=>
     `<div class="admin-item">
@@ -306,11 +318,12 @@ async function renderAdminList(){
         <button class="delete" data-delete="${p.id}">حذف</button>
       </div>
     </div>`
-  ).join("")||'<p class="muted">لا توجد منتجات بعد. أضف أول منتج من النموذج أعلاه.</p>';
+  ).join("")||'<p class="muted">لا توجد منتجات حالياً.</p>';
 
   document.querySelectorAll("[data-edit]").forEach(b=>
     b.addEventListener("click",()=>{
       const p=products.find(x=>String(x.id)===b.dataset.edit);
+      if(!p)return;
 
       $("editId").value=p.id;
       $("productName").value=p.name;
@@ -325,21 +338,48 @@ async function renderAdminList(){
 
   document.querySelectorAll("[data-delete]").forEach(b=>
     b.addEventListener("click",async()=>{
-      if(!confirm("هل تريد حذف هذا المنتج؟"))return;
+      const id=b.dataset.delete;
 
-      const {error}=await supabaseClient
-        .from("products")
-        .delete()
-        .eq("id",b.dataset.delete);
-
-      if(error){
-        toast("تعذر الحذف. تحقق من صلاحيات المدير.");
+      if(!currentUser || !supabaseClient){
+        alert("يجب تسجيل الدخول بحساب المدير أولاً.");
         return;
       }
 
-      await loadProducts();
-      renderAdminList();
-      toast("تم حذف المنتج من المتجر");
+      if(!confirm("هل تريد حذف هذا المنتج نهائياً؟"))return;
+
+      b.disabled=true;
+      b.textContent="جارٍ الحذف...";
+
+      try{
+        const {data,error}=await supabaseClient
+          .from("products")
+          .delete()
+          .eq("id",id)
+          .select("id");
+
+        if(error){
+          console.error("Delete error:",error);
+          alert("تعذر حذف المنتج:\n"+error.message);
+          return;
+        }
+
+        if(!data || data.length===0){
+          alert("لم يتم حذف أي صف. تحقق من صلاحيات الحذف وسياسة RLS في Supabase.");
+          return;
+        }
+
+        products=products.filter(p=>String(p.id)!==String(id));
+        renderAll();
+        renderAdminList();
+        toast("تم حذف المنتج بنجاح");
+
+      }catch(err){
+        console.error("Delete exception:",err);
+        alert("حدث خطأ أثناء الحذف:\n"+(err.message||String(err)));
+      }finally{
+        b.disabled=false;
+        b.textContent="حذف";
+      }
     })
   );
 }
@@ -416,7 +456,8 @@ $("productForm").addEventListener("submit",async e=>{
     toast("تم حفظ المنتج ونشره في المتجر");
 
   }catch(err){
-    toast("لم يتم الحفظ: "+(err.message||"تحقق من الإعدادات والصلاحيات"));
+    console.error("Save product error:",err);
+    alert("لم يتم حفظ المنتج:\n"+(err.message||String(err)));
   }finally{
     button.disabled=false;
     button.textContent=$("editId").value
@@ -439,6 +480,7 @@ $("adminLoginForm").addEventListener("submit",async e=>{
   });
 
   if(error){
+    console.error("Login error:",error);
     toast("تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.");
     return;
   }
@@ -449,7 +491,13 @@ $("adminLoginForm").addEventListener("submit",async e=>{
 });
 
 $("adminLogout").addEventListener("click",async()=>{
-  await supabaseClient.auth.signOut();
+  const {error}=await supabaseClient.auth.signOut();
+
+  if(error){
+    toast("تعذر تسجيل الخروج");
+    return;
+  }
+
   currentUser=null;
   updateAdminState();
   toast("تم تسجيل الخروج");
